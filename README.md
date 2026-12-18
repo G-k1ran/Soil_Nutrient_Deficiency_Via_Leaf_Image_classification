@@ -146,3 +146,9 @@ The first SAM run downloads `sam2.1_b.pt` (about 150 MB) into the current folder
 - No Hugging Face login is required. The backbone is rebuilt from `checkpoints/best/backbone_config` and the trained weights in `model.pt`.
 - Do not separate `model.pt` from `meta.json`, `processor/`, and `backbone_config/`.
 - If the Pi runs out of memory, close other programs, use `--segment-mode classic`, and avoid `--segment-mode sam`.
+
+## License
+
+The project's original code and documentation are available under the [MIT License](LICENSE). You may use, modify, and redistribute them for free, including commercially, provided you retain the copyright and license notices.
+
+The dataset photos, including the examples shown above, are excluded from this license. Check the original dataset's terms before reusing the images. Third-party libraries and model weights retain their own licenses.
