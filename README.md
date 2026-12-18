@@ -1,26 +1,54 @@
-# Banana leaf deficiency classifier — Raspberry Pi inference
+# Banana leaf nutrient deficiency classification
 
-This folder is everything needed to classify one banana-leaf photo. Training code is not included.
+This project classifies banana leaf photos into nine categories. It includes a labeled dataset, a local training script, and Raspberry Pi inference code for photos and camera captures.
 
-The checkpoint is `checkpoints/best` from the training run (`lmfoaa/checkpoints/best`):
+## Dataset
+
+The [dataset](data_split/) contains **5,348 JPEG photos** organized by split and class. Each split has folders for Boron, Calcium, Healthy, Iron, Magnesium, Manganese, Potassium, Sulphur, and Zinc.
+
+| Split | Photos | Purpose |
+| --- | ---: | --- |
+| [Training](data_split/train/) | 3,745 | Train the classifier |
+| [Validation](data_split/val/) | 803 | Select the best checkpoint |
+| [Test](data_split/test/) | 800 | Evaluate the selected model |
+| **Total** | **5,348** | |
+
+| Healthy | Boron deficiency | Zinc deficiency |
+| :---: | :---: | :---: |
+| ![Healthy banana leaf](data_split/train/Healthy/h_1.jpg) | ![Boron deficiency](data_split/train/Boron/b_1.jpg) | ![Zinc deficiency](data_split/train/Zinc/zn_10.jpg) |
+
+These counts include all files. The training script skips byte-identical copies across splits, checking training photos first, then validation and test photos.
+
+## Local training
+
+Install PyTorch, torchvision, and the dependencies in `requirements.txt`. Supply a local DINOv2 Small model directory in Hugging Face format. The repository excludes model weights.
+
+```bash
+python train_local.py data_split /path/to/dinov2-small --output checkpoints/best
+```
+
+Choose a new output directory if `checkpoints/best` already exists.
+
+## Raspberry Pi inference
+
+The original DINOv3 checkpoint was evaluated separately from the local DINOv2 training script. Its reported results were
 
 - Backbone: DINOv3 ViT-B/16
 - Epoch 10 of fine-tuning
 - Validation macro F1: 0.843
 - Validation accuracy: 0.842
 
-Classes: Boron, Calcium, Healthy, Iron, Magnesium, Manganese, Potassium, Sulphur, Zinc.
-
-`model.pt` is about 331 MB. Copy this whole `pi_inference` folder to the Pi. The weight file alone is not enough; `processor/` and `backbone_config/` must stay beside it.
+The original `model.pt` is about 331 MB. Keep the full checkpoint directory together, including `processor/`, `meta.json`, and `backbone_config/`.
 
 Use a 64-bit Raspberry Pi OS and a Pi with at least 4 GB of RAM (Pi 5 is more comfortable). The first prediction loads the full network into memory and can take one to two minutes. Later photos in the same process are faster; each new `python inference.py` call loads the weights again.
 
 ## 1. Copy the folder
 
-From the PC, copy `pi_inference` onto the Pi (USB, `scp`, or a shared drive). Example from the PC:
+From the repository root on your PC, copy the inference code and a prepared `checkpoints/best` directory to the Pi.
 
 ```powershell
-scp -r D:\new_dataset\split\pi_inference pi@raspberrypi.local:~/pi_inference
+ssh pi@raspberrypi.local "mkdir -p ~/pi_inference"
+scp -r banana_deficiency inference.py requirements.txt checkpoints pi@raspberrypi.local:~/pi_inference/
 ```
 
 ## 2. Install
